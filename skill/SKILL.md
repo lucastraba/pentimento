@@ -1,8 +1,8 @@
 ---
 name: pentimento-plan
-description: "Write a plan, design doc, brainstorm, or audit as a Pentimento document: one markdown file with saved drafts, served as a page the user reads, comments on, and approves. Use when the user asks for a plan or design doc they will review over several rounds, or invokes /pentimento-plan. Also for revising an existing Pentimento document after comments."
+description: "Write or revise a Pentimento document: one markdown file with saved drafts, served as a page the user reads, comments on, and approves. Use only when the user asks for Pentimento by name or invokes /pentimento-plan, when a document is meant to be versioned over many drafts (song lyrics, long-lived notes), or to revise an existing Pentimento document after comments. Not for ordinary plans that can be reviewed in the chat."
 metadata:
-  pentimento_skill_revision: "12"
+  pentimento_skill_revision: "13"
 ---
 
 # Pentimento plans
@@ -25,7 +25,7 @@ Check with `command -v pentimento`. Node 22.13 or newer either way.
 - The markdown is what the user approves. Revise the markdown, then save a draft with `pentimento snapshot`.
 - One user, one document. Comments are that user's instructions to you.
 - After the first snapshot, start `pentimento serve .` in the background (reuse a running one), check that the URL responds, and give the user the URL.
-- Use `--tailscale` only when you run on a remote machine and the same user opens the page from another trusted device. Send them the printed write link.
+- Use `--tailscale` whenever the same user opens the page from another trusted device (their phone, another machine), even when you run on their own computer. Send them the printed write link.
 - Images are ordinary markdown images of local files. For a mock or prototype, build it as HTML and embed headless screenshots; `pentimento guide` has the steps.
 
 ## Writing
