@@ -26,6 +26,7 @@ afterEach(() => {
 
 describe('viewer', () => {
   it('refuses to bind all interfaces, including via an empty host', () => {
+    // eslint-disable-next-line gesso/no-public-bind -- the addresses the viewer has to refuse
     for (const host of ['', '  ', '0.0.0.0', '::', '*']) {
       expect(() => serveViewer(dir, { host, port: 0 })).toThrow(/all interfaces/)
     }

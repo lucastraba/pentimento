@@ -157,7 +157,7 @@
     mark.style.height = box.h * 100 + '%'
   }
   const nearestAnchor = (startNode) => {
-    let node = startNode.nodeType === 1 ? startNode : startNode.parentElement
+    const node = startNode.nodeType === 1 ? startNode : startNode.parentElement
     if (!node) return ''
     const closest = node.closest('[id]')
     if (closest && main.contains(closest)) return '#' + closest.id

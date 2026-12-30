@@ -11,7 +11,7 @@ import { describeChanges } from './semdiff.js'
  * file system (the Obsidian plugin). Paths are POSIX strings relative to the store's root.
  * The format logic is the same `model.ts` the CLI uses.
  */
-export interface DraftStore {
+export type DraftStore = {
   /** file contents, or null when the file doesn't exist */
   read(path: string): Promise<string | null>
   write(path: string, content: string): Promise<void>
@@ -53,7 +53,7 @@ export const holdsHistories = (historyRel: string, name: string): boolean => {
   return segments[0] === '.history' || segments[0] === '_history' || segments[1] === name
 }
 
-export interface DocLocation {
+export type DocLocation = {
   docPath: string
   name: string
   /** History Folder relative to the document, as written in frontmatter */
@@ -102,13 +102,13 @@ const withLock = async <T>(store: DraftStore, historyDir: string, fn: () => Prom
   }
 }
 
-export interface SaveDraftResult {
+export type SaveDraftResult = {
   rev: string
   summary: string
   revisionPath: string
 }
 
-export interface SaveDraftOptions extends SnapshotOptions {
+export type SaveDraftOptions = {
   /**
    * Rewrites the canonical in place. Hosts with an open editor pass one that stamps the
    * text as it is now, so a keystroke made while saving is never overwritten. Receives
@@ -119,7 +119,7 @@ export interface SaveDraftOptions extends SnapshotOptions {
   replacementBody?: string
   /** where a note's first draft starts its history; a note with drafts keeps its own folder */
   historyFolder?: HistoryFolder
-}
+} & SnapshotOptions
 
 /** Swap a document's body, keeping its frontmatter. */
 const withBody = (raw: string, body: string): string => raw.slice(0, raw.length - splitRaw(raw).body.length) + body
@@ -186,7 +186,7 @@ export const restoreDraft = async (
   return saveDraft(store, docPath, { ...opts, summary: `Restored ${rev}`, replacementBody: splitRaw(target).body })
 }
 
-export interface RemoveHistoryOptions {
+export type RemoveHistoryOptions = {
   /** like SaveDraftOptions.updateCanonical: rewrite the note as it is now */
   updateCanonical?: (unstamp: (current: string) => string) => Promise<void>
 }
@@ -215,7 +215,7 @@ export const removeHistory = async (store: DraftStore, docPath: string, opts: Re
   return { historyDir: where.historyDir, drafts }
 }
 
-export interface DraftStatus {
+export type DraftStatus = {
   latest: { id: string; created_at: string; summary: string } | null
   /** true when the document differs from its latest saved draft (or has none) */
   dirty: boolean
@@ -233,7 +233,7 @@ export const draftStatus = async (store: DraftStore, docPath: string): Promise<D
   return { latest, dirty: saved === null || splitRaw(saved).body.trim() !== splitRaw(raw).body.trim() }
 }
 
-export interface DocHistory {
+export type DocHistory = {
   location: DocLocation
   meta: Meta
   /** saved drafts, oldest first */

@@ -5,7 +5,7 @@
  * as ::: figure (nodebox/accentbox/flow/lbl).
  */
 
-interface FlowGraph {
+type FlowGraph = {
   nodes: string[]
   edges: [string, string][]
   /** arrow labels, aligned with edges */

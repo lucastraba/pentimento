@@ -5,7 +5,7 @@
  * page that shows two drafts at once shows each draft's own picture.
  */
 
-export interface ImageRef {
+export type ImageRef = {
   /** offsets of the whole reference in the source */
   start: number
   end: number

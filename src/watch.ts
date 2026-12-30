@@ -13,7 +13,7 @@ import path from 'node:path'
 const SKIP = new Set(['node_modules', '.git', '.obsidian', '.trash', 'dist', 'venv', '__pycache__'])
 const skipped = (name: string): boolean => SKIP.has(name) || (name.startsWith('.') && name !== '.history')
 
-export interface TreeWatcher {
+export type TreeWatcher = {
   close(): void
   /** folders being watched */
   size(): number

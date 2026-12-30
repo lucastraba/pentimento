@@ -1,0 +1,18 @@
+#!/bin/sh
+# Lint, types, the baseline and the review for the commits being pushed. What it does and why: gesso, src/push.ts
+# This file belongs to gesso: `pnpm gesso fix` puts the current one here.
+root=$(git rev-parse --show-toplevel)
+main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+# A worktree without packages borrows the main checkout's, if both lock the same versions. Either way it has to be the gesso this commit asks for: after a
+# pull without an install, the old one would let through what the new one stops.
+for packages in "$root" "$main"; do
+  gesso="$packages/node_modules/gesso"
+  [ -f "$gesso/dist/cli.js" ] && cmp -s "$root/pnpm-lock.yaml" "$packages/pnpm-lock.yaml" || continue
+  version=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$gesso/package.json" | head -n 1)
+  # pnpm shortens the address it was given to github:lucastraba/gesso#v1.2.3.
+  if git show HEAD:package.json | grep -qE "lucastraba/gesso(\.git)?#v$version\""; then
+    GESSO_PACKAGES="$packages" exec node "$gesso/dist/cli.js" push
+  fi
+done
+echo "Not pushed: the gesso installed here isn't the one this commit asks for. Run pnpm install and push again." >&2
+exit 1

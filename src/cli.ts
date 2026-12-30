@@ -69,7 +69,7 @@ const VERSION = (() => {
   }
 })()
 
-interface Args {
+type Args = {
   positional: string[]
   flags: Record<string, string>
 }

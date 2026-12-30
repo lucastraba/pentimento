@@ -5,7 +5,7 @@ import { findImageRefs } from './imageref.js'
 import { resolveImage, vaultRoot } from './images.js'
 import { DIRECTIVE_NAMES } from './render.js'
 
-export interface LintFinding {
+export type LintFinding = {
   line: number
   rule: string
   message: string
@@ -28,7 +28,7 @@ const directiveOpenings = (raw: string): { line: number; name: string; variant: 
   return out
 }
 
-interface ClassifiedLine {
+type ClassifiedLine = {
   line: number
   text: string
   /** directive block the line sits in, or null for plain body prose */

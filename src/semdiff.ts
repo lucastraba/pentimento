@@ -1,7 +1,7 @@
 import { diffArrays, diffWords } from 'diff'
 import { imageBlock, keyedImages, stripImageMarks } from './imageref.js'
 
-export interface BlockPart {
+export type BlockPart = {
   type: 'same' | 'add' | 'del' | 'change'
   old?: string
   new?: string
@@ -161,7 +161,7 @@ const lineDiffHtml = (oldS: string, newS: string): string => {
 const blockDiffHtml = (oldS: string, newS: string): string =>
   isLineShaped(oldS) || isLineShaped(newS) ? lineDiffHtml(oldS, newS) : wordDiffHtml(oldS, newS)
 
-export interface DiffOptions {
+export type DiffOptions = {
   /** the URL of a stored image; null leaves `src` off for the page to fill in from `data-asset` */
   imageUrl?: (asset: string) => string | null
   /** what the two versions of a changed image are called, such as the drafts they come from */
@@ -435,7 +435,7 @@ export const describeChanges = (oldBody: string | null, newBody: string): string
   return s[0].toUpperCase() + s.slice(1)
 }
 
-export interface Cutting {
+export type Cutting = {
   text: string
   /** the revision in which the passage disappeared ('canonical' for unsaved edits) */
   cutIn: string

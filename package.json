@@ -49,7 +49,8 @@
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
-    "prepare": "tsc"
+    "prepare": "(git config core.hooksPath .githooks || true) && tsc",
+    "check": "gesso check"
   },
   "dependencies": {
     "@hono/node-server": "^2.0.8",
@@ -63,6 +64,7 @@
     "@types/markdown-it": "^14.1.2",
     "@types/node": "^26.1.1",
     "@types/sanitize-html": "^2.16.1",
+    "gesso": "github:lucastraba/gesso#v0.4.3",
     "typescript": "^7.0.2",
     "vite": "^8.1.4",
     "vitest": "^4.1.10"

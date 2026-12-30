@@ -1,0 +1,27 @@
+{
+  "kinds": [
+    "node"
+  ],
+  "lint": {
+    "typed": [
+      "src/**/*.ts"
+    ],
+    "ignore": []
+  },
+  "types": [
+    "tsc --noEmit -p ."
+  ],
+  "tests": [
+    {
+      "name": "tests",
+      "run": "pnpm -s test",
+      "atLeast": 214
+    }
+  ],
+  "steps": [
+    {
+      "name": "own plan",
+      "run": "pnpm -s build && node dist/cli.js verify ."
+    }
+  ]
+}

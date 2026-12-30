@@ -14,7 +14,7 @@ import { describeChanges } from './semdiff.js'
 
 export * from './model.js'
 
-export interface Doc {
+export type Doc = {
   canonicalPath: string
   name: string
   historyDir: string
@@ -123,19 +123,19 @@ const withLock = <T>(historyDir: string, fn: () => T): T => {
   }
 }
 
-export interface SnapshotResult {
+export type SnapshotResult = {
   rev: string
   historyFile: string
   /** images the draft shows that weren't there to save, as written in the document */
   missingImages: string[]
 }
 
-export interface RevertResult extends SnapshotResult {
+export type RevertResult = {
   /** image files put back as the earlier draft had them */
   restoredImages: string[]
   /** images not put back, and why */
   skippedImages: RestoredImages['skipped']
-}
+} & SnapshotResult
 
 const snapshotWithBody = (
   docPath: string,
@@ -300,7 +300,7 @@ export const addReply = (docPath: string, id: string, input: { text: string; aut
   })
 }
 
-export interface AnswerInput {
+export type AnswerInput = {
   /** the `::: ask` block's anchor, e.g. `#q-db` */
   anchor: string
   question: string
@@ -357,7 +357,7 @@ export const readRevision = (docPath: string, rev: string): string => {
   return fs.readFileSync(realFile, 'utf8')
 }
 
-export interface CanonicalRevisionState {
+export type CanonicalRevisionState = {
   latest: string | null
   dirty: boolean
   label: string

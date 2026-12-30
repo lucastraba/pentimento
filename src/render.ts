@@ -25,7 +25,7 @@ const ASSETS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../as
  * for images only earlier drafts show; every other copy names its image in `data-asset`
  * and chrome.js fills it in.
  */
-interface ImageContext {
+type ImageContext = {
   keys: ImageKeys | null
   url?: (asset: string) => string
   /** true while rendering the current draft of a static page */
@@ -345,7 +345,7 @@ const INTERNAL_CHARS_RE = /[\uE000\uE001\uE010-\uE013\uE020\uE021]/g
 const scrubInternal = (s: string): string => s.replace(INTERNAL_CHARS_RE, '�')
 
 /** Per-render facts directive handlers need: the reader's answers to `::: ask` questions. */
-interface RenderContext {
+type RenderContext = {
   answers: Map<string, CommentEntry>
   revisions: string[]
 }
@@ -593,13 +593,13 @@ export const DIRECTIVE_NAMES: readonly string[] = Object.keys(HANDLERS)
 // document assembly
 // ---------------------------------------------------------------------------
 
-interface HeadingInfo {
+type HeadingInfo = {
   level: 2 | 3
   title: string
   id: string
 }
 
-interface Prepared {
+type Prepared = {
   title: string
   standfirst: string
   sections: { heading: HeadingInfo; bodyLines: string[] }[]
@@ -850,7 +850,7 @@ const renderFragment = (source: string): string => {
 // revision-aware glance layer — where the document moved, computed, never written
 // ---------------------------------------------------------------------------
 
-interface GlanceCounts {
+type GlanceCounts = {
   done: number; next: number; later: number
   CRIT: number; HIGH: number; MED: number; LOW: number
   checked: number
@@ -985,7 +985,7 @@ const humanDate = (iso: string): string => {
   return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso
 }
 
-export interface RenderOptions {
+export type RenderOptions = {
   /** Emit a claude.ai-Artifact-compatible fragment (no doctype/html/head/body — the platform wraps it). */
   artifact?: boolean
   /** Skip the header comments panel (the live viewer shows comments in its drawer instead). */
@@ -1033,7 +1033,7 @@ const usesLineBreaks = (doc: Doc): boolean => {
   return !doc.frontmatter['Archetype']
 }
 
-interface Draft { id: string; body: string }
+type Draft = { id: string; body: string }
 
 /** A saved draft's body, keyed with the images it was saved with. */
 const draftBody = (doc: Doc, meta: Meta, rev: string): string =>

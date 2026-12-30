@@ -8,7 +8,7 @@ import { ASSET_RE } from './imageref.js'
  * by either is byte-for-byte the same.
  */
 
-export interface RevisionEntry {
+export type RevisionEntry = {
   id: string
   created_at: string
   author: string
@@ -19,14 +19,14 @@ export interface RevisionEntry {
   images?: Record<string, string>
 }
 
-export interface ReplyEntry {
+export type ReplyEntry = {
   author: string
   text: string
   created_at: string
 }
 
 /** What a comment on an image points at. */
-export interface ImageMark {
+export type ImageMark = {
   /** the image as the document writes it: a path, or `[[name]]` for an Obsidian embed */
   ref: string
   /** the stored image the comment was made on, `<hash>.<ext>` */
@@ -38,7 +38,7 @@ export interface ImageMark {
   height?: number
 }
 
-export interface CommentEntry {
+export type CommentEntry = {
   id: string
   anchor: string
   /** W3C-annotation-style anchoring: exact selected text plus surrounding context */
@@ -57,7 +57,7 @@ export interface CommentEntry {
   image?: ImageMark
 }
 
-export interface NewComment {
+export type NewComment = {
   text: string
   anchor?: string
   quote?: string
@@ -87,13 +87,13 @@ export const imageMarkProblem = (value: unknown): string | null => {
   return null
 }
 
-export interface Approval {
+export type Approval = {
   rev: string
   created_at: string
   author: string
 }
 
-export interface Meta {
+export type Meta = {
   revisions: RevisionEntry[]
   comments: CommentEntry[]
   /** the reader's sign-offs, oldest first; absent until the first approval */
@@ -361,7 +361,7 @@ export const serializeMeta = (meta: Meta, metaPath = 'meta.yml'): string => {
   })
 }
 
-export interface SnapshotOptions {
+export type SnapshotOptions = {
   /** what changed; computed from the diff (headings name the parts) when omitted */
   summary?: string
   why?: string
@@ -406,7 +406,7 @@ export const nextRevision = (raw: string): string => {
   return revId(current + 1)
 }
 
-export interface SnapshotPlan {
+export type SnapshotPlan = {
   rev: string
   /** the new canonical text, which is also the revision file's content */
   stamped: string

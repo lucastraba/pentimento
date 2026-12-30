@@ -38,7 +38,7 @@ export const shimRevision = (raw: string): number => {
   return Number.isFinite(n) ? n : 0
 }
 
-export interface InstallResult {
+export type InstallResult = {
   path: string
   action: 'created' | 'updated' | 'unchanged'
 }
@@ -56,7 +56,7 @@ export const installShim = (parentDir: string): InstallResult => {
   return { path: dest, action: same ? 'unchanged' : existed ? 'updated' : 'created' }
 }
 
-export interface CheckResult {
+export type CheckResult = {
   path: string
   status: 'missing' | 'stale' | 'current'
   installed: number

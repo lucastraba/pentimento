@@ -122,7 +122,7 @@ const sniff = (head: Buffer): string | null => {
   return null
 }
 
-interface FileFacts { stamp: string; type: string | null; hash?: string; size?: { width: number; height: number } | null }
+type FileFacts = { stamp: string; type: string | null; hash?: string; size?: { width: number; height: number } | null }
 const facts = new Map<string, FileFacts>()
 
 // A file changed within this window may still be being written; its facts aren't cached.
@@ -216,7 +216,7 @@ export const imageSize = (file: string): { width: number; height: number } | nul
 
 export type ImageProblem = 'remote' | 'type' | 'missing' | 'outside' | 'unreadable' | 'large'
 
-export interface ResolvedImage {
+export type ResolvedImage = {
   ref: ImageRef
   file: string | null
   problem: ImageProblem | null
@@ -297,7 +297,7 @@ const storeFile = (file: string, ref: ImageRef, historyDir: string): { hash: str
   return { hash, written: dest }
 }
 
-export interface StoredImages {
+export type StoredImages = {
   /** reference → hash, for the revision's `images` entry; null when the body shows no local images */
   images: Record<string, string> | null
   /** asset files this call created, so a failed snapshot can take them back */
@@ -345,7 +345,7 @@ export const imagesDiffer = (docPath: string, body: string, saved: Record<string
     return now !== saved[ref.ref]
   })
 
-export interface RestoredImages {
+export type RestoredImages = {
   /** files written, with what was there before (null: nothing), so a failed revert can undo them */
   restored: { file: string; previous: Buffer | null }[]
   /** references not put back, and why */
@@ -409,7 +409,7 @@ export const undoRestore = (restored: RestoredImages['restored']): void => {
   }
 }
 
-export interface ImageKeys {
+export type ImageKeys = {
   /** key a body with a revision's `images` map, or from the files on disk when it has none */
   key: (body: string, images?: Record<string, string>) => string
   /** the file that holds a stored image */

@@ -187,12 +187,12 @@ ${canStop ? STOP_SNIPPET : ''}
 `)
 }
 
-export interface ViewerApp {
+export type ViewerApp = {
   app: Hono
   broadcast: (payload: { docs: string[]; metas: string[] }) => void
 }
 
-export interface ViewerOptions {
+export type ViewerOptions = {
   /** author recorded on comments added through the viewer */
   author?: string
   /** fixed viewer origin used to reject cross-origin browser mutations */
@@ -575,7 +575,7 @@ export const createApp = (root: string, viewerOpts: ViewerOptions = {}): ViewerA
   return { app, broadcast }
 }
 
-export interface ServeOptions {
+export type ServeOptions = {
   host: string
   port: number
   author?: string

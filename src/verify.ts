@@ -4,7 +4,7 @@ import { loadDoc, parseRevId, readMeta, revId, revisionImages, splitRaw } from '
 import { imageExtension } from './imageref.js'
 import { imagesDiffer, storedImage, storedImageIntact } from './images.js'
 
-export interface Issue {
+export type Issue = {
   level: 'error' | 'warn' | 'info'
   message: string
 }
