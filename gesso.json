@@ -2,6 +2,13 @@
   "kinds": [
     "node"
   ],
+  "ships": "main",
+  "public": true,
+  "live": [
+    { "on": "nyx", "what": "the skill for agents", "when": "at once" },
+    { "on": "nyx", "what": "the pentimento command (npm link)", "when": "after pnpm run build in that folder" },
+    { "on": "nyx", "what": "the viewer (pentimento-viewer.service)", "when": "after pnpm run build in that folder and systemctl --user restart pentimento-viewer" }
+  ],
   "lint": {
     "typed": [
       "src/**/*.ts"

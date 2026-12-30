@@ -1,0 +1,31 @@
+#!/bin/sh
+# Writes down which T3 thread a commit was made in, so that the conversation behind it can be opened later. What gets one and
+# why: gesso, README.md, "Which conversation". It never stops a commit: when something is missing, the message stays as it was.
+# This file belongs to gesso: `pnpm gesso fix` puts the current one here.
+grep -Eq '"public"[[:space:]]*:[[:space:]]*false' gesso.json 2>/dev/null || exit 0
+
+# Squashing two commits of one thread in a rebase puts both messages, and so the same line twice, in the new one. The last stays.
+if [ "$(grep -c '^T3-Thread: ' "$1")" -gt 1 ]; then
+  once=$(awk 'NR == FNR { last[$0] = FNR; next } !/^T3-Thread: / || last[$0] == FNR' "$1" "$1") && printf '%s\n' "$once" >"$1"
+fi
+
+# T3 tells most agents which thread they are in. Where it doesn't, Codex and Hermes know their own session, which T3 keeps
+# beside the thread. Codex has one outside T3 as well.
+if [ -n "$T3CODE_THREAD_ID" ]; then thread=$T3CODE_THREAD_ID
+elif [ -n "$CODEX_THREAD_ID" ] && env | grep -q '^T3CODE_'; then thread="codex $CODEX_THREAD_ID"
+else case "$HERMES_SESSION_ID" in local-*) thread="hermes $HERMES_SESSION_ID" ;; *) exit 0 ;; esac
+fi
+
+# A commit that is moved (rebase, cherry-pick) was made somewhere else, and says so itself if it can. One without a message yet
+# has to stay empty, or leaving the editor would no longer call it off.
+case "$2" in '' | template) exit 0 ;; esac
+grep -q '[^[:space:]]' "$1" && ! grep -q '^T3-Thread: ' "$1" || exit 0
+for moving in CHERRY_PICK_HEAD rebase-merge rebase-apply; do
+  [ -e "$(git rev-parse --git-path "$moving")" ] && exit 0
+done
+# What git writes for a merge has no line end, and the thread would become part of its title.
+[ -n "$(tail -c 1 "$1")" ] && echo >>"$1"
+# In a message given on the command line, a line that starts with # is text. Git would take it for a comment, and put the
+# thread before it.
+git -c core.commentChar="$(printf '\001')" interpret-trailers --in-place --no-divider --trailer "T3-Thread: $thread" "$1"
+exit 0
