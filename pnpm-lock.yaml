@@ -38,7 +38,7 @@ importers:
         version: 2.16.1
       gesso:
         specifier: github:lucastraba/gesso#v0.4.3
-        version: git+ssh://git@github.com/lucastraba/gesso.git#2c5629e33ef0b7959b9e67c08497c1b36e574a87(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@7.0.2))(@typescript-eslint/parser@8.79.0(eslint@10.17.0)(typescript@6.0.3))
+        version: https://codeload.github.com/lucastraba/gesso/tar.gz/2c5629e33ef0b7959b9e67c08497c1b36e574a87(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@7.0.2))(@typescript-eslint/parser@8.79.0(eslint@10.17.0)(typescript@6.0.3))
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -710,8 +710,8 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  gesso@git+ssh://git@github.com/lucastraba/gesso.git#2c5629e33ef0b7959b9e67c08497c1b36e574a87:
-    resolution: {commit: 2c5629e33ef0b7959b9e67c08497c1b36e574a87, repo: git@github.com:lucastraba/gesso.git, type: git}
+  gesso@https://codeload.github.com/lucastraba/gesso/tar.gz/2c5629e33ef0b7959b9e67c08497c1b36e574a87:
+    resolution: {gitHosted: true, integrity: sha512-7W7h25zSMrhReIChk8zEqBSidrAtbNNTI96kuyLH46YPL19Ilp8ME9/rwSw0SJ0FLUCcBgGCzJR6S5YAAa9M8A==, tarball: https://codeload.github.com/lucastraba/gesso/tar.gz/2c5629e33ef0b7959b9e67c08497c1b36e574a87}
     version: 0.4.3
     engines: {node: '>=24'}
     hasBin: true
@@ -1827,7 +1827,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  gesso@git+ssh://git@github.com/lucastraba/gesso.git#2c5629e33ef0b7959b9e67c08497c1b36e574a87(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@7.0.2))(@typescript-eslint/parser@8.79.0(eslint@10.17.0)(typescript@6.0.3)):
+  gesso@https://codeload.github.com/lucastraba/gesso/tar.gz/2c5629e33ef0b7959b9e67c08497c1b36e574a87(@typescript-eslint/eslint-plugin@8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@7.0.2))(@typescript-eslint/parser@8.79.0(eslint@10.17.0)(typescript@6.0.3)):
     dependencies:
       '@eslint-community/eslint-plugin-eslint-comments': 4.8.1(eslint@10.17.0)
       eslint: 10.17.0
