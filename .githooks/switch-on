@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+// Makes Git run the hooks in this folder. `pnpm install` does it through "prepare", because Git takes no hooks from a repository
+// by itself. Whoever has hooks of their own in this clone keeps them, and is told.
+//   node .githooks/switch-on            switches them on
+//   node .githooks/switch-on --look     changes nothing, and fails when they are off
+//   node .githooks/switch-on --others   names the hooks that this clone has of its own
+// This file belongs to gesso: `pnpm gesso fix` puts the current one here. It needs no packages, because an install for production
+// leaves gesso out, and it is JavaScript that runs both as a module and not, whatever the project is.
+const { spawnSync } = process.getBuiltinModule('node:child_process');
+const { existsSync, readdirSync, realpathSync, statSync } = process.getBuiltinModule('node:fs');
+const { resolve } = process.getBuiltinModule('node:path');
+
+const git = (...args) => {
+  const { status, stdout, stderr, error } = spawnSync('git', args, { encoding: 'utf8' });
+  return { ok: status === 0, out: (stdout ?? '').trim(), why: (stderr || error?.message || '').trim() };
+};
+
+// Every name Git runs a hook by (git help hooks). A pre-push-old or a pre-commit.bak is nobody's hook.
+const NAMES = new Set(['applypatch-msg', 'pre-applypatch', 'post-applypatch', 'pre-commit', 'pre-merge-commit', 'prepare-commit-msg', 'commit-msg', 'post-commit',
+  'pre-rebase', 'post-checkout', 'post-merge', 'pre-push', 'pre-receive', 'update', 'proc-receive', 'post-receive', 'post-update', 'reference-transaction',
+  'push-to-checkout', 'pre-auto-gc', 'post-rewrite', 'sendemail-validate', 'fsmonitor-watchman', 'p4-changelist', 'p4-prepare-changelist', 'p4-post-changelist',
+  'p4-pre-submit', 'post-index-change']);
+// The hooks in a folder that Git would run: they are executable too. Windows has no such mark.
+const hooksIn = (folder) => (existsSync(folder) ? readdirSync(folder) : []).filter((name) => {
+  const file = NAMES.has(name) && statSync(resolve(folder, name), { throwIfNoEntry: false });
+  return file && file.isFile() && (process.platform === 'win32' || (file.mode & 0o111) !== 0);
+});
+
+// What is wrong, or null. others: hooks that would stop running.
+const look = () => {
+  const used = git('rev-parse', '--git-path', 'hooks');
+  if (!used.ok) return { said: `Git can't say where its hooks are: ${used.why}`, others: false };
+  const [folder, own] = [resolve(used.out), resolve('.githooks')];
+  if (existsSync(folder) && realpathSync(folder) === realpathSync(own)) return null;
+  const then = 'If nobody needs them, or once what they do is in .githooks: git config core.hooksPath .githooks';
+  const set = git('config', 'core.hooksPath').out;
+  if (set) return { said: `This clone takes its hooks from ${set} (core.hooksPath), so the ones of this project stay off and nothing checks what is pushed from here. ${then}`, others: true };
+  const names = hooksIn(folder);
+  if (names.length) return { said: `This clone has hooks of its own (${names.join(', ')} in ${used.out}), so the ones of this project stay off and nothing checks what is pushed from here. ${then}`, others: true };
+  return { said: "Git doesn't run the hooks in this clone, so nothing checks what is pushed from here", others: false };
+};
+
+if (process.argv.includes('--others')) {
+  console.log(hooksIn(git('rev-parse', '--git-path', 'hooks').out).join('\n'));
+  process.exit();
+}
+const isLook = process.argv.includes('--look');
+// Without .git this is a copy, an archive or a package, and nobody pushes from it.
+const off = existsSync('.git') ? look() : null;
+if (off && (isLook || off.others)) {
+  console.error(off.said);
+  process.exitCode = isLook ? 1 : 0;
+} else if (off) {
+  const done = git('config', 'core.hooksPath', '.githooks');
+  const left = done.ok ? look() : { said: done.why };
+  if (left) {
+    console.error(`The hooks of this project could not be switched on: ${left.said}`);
+    // Nobody pushes from a build machine either.
+    process.exitCode = process.env.CI ? 0 : 1;
+  }
+}

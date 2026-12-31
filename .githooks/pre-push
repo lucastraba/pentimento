@@ -3,16 +3,30 @@
 # This file belongs to gesso: `pnpm gesso fix` puts the current one here.
 root=$(git rev-parse --show-toplevel)
 main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
-# A worktree without packages borrows the main checkout's, if both lock the same versions. Either way it has to be the gesso this commit asks for: after a
-# pull without an install, the old one would let through what the new one stops.
+pushed=$(cat)
+# Which gesso the pushed commits ask for: `git push origin release:main` doesn't push what is checked out here. A commit from before
+# gesso asks for none, and is looked at by the one of HEAD. pnpm shortens the address it was given to github:lucastraba/gesso#v1.2.3.
+asks() { git show "$1:package.json" 2>/dev/null | sed -nE 's/.*lucastraba\/gesso(\.git)?#v([^"]*)".*/\2/p' | head -n 1; }
+wanted=$(printf '%s\n' "$pushed" | while read -r _ sha ref _; do
+  # Neither a branch that is deleted nor a tag is looked at.
+  case "$ref" in '' | refs/tags/*) continue ;; esac
+  case "$sha" in *[!0]*) version=$(asks "$sha"); version=${version:-$(asks HEAD)}; echo "${version:-none}" ;; esac
+done | sort -u)
+[ -n "$wanted" ] || exit 0
+# A worktree without packages borrows the main checkout's, if both lock the same versions. Either way it has to be the gesso that
+# is asked for: after a pull without an install, the old one would let through what the new one stops.
 for packages in "$root" "$main"; do
   gesso="$packages/node_modules/gesso"
   [ -f "$gesso/dist/cli.js" ] && cmp -s "$root/pnpm-lock.yaml" "$packages/pnpm-lock.yaml" || continue
-  version=$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$gesso/package.json" | head -n 1)
-  # pnpm shortens the address it was given to github:lucastraba/gesso#v1.2.3.
-  if git show HEAD:package.json | grep -qE "lucastraba/gesso(\.git)?#v$version\""; then
-    GESSO_PACKAGES="$packages" exec node "$gesso/dist/cli.js" push
+  if [ "$wanted" = "$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$gesso/package.json" | head -n 1)" ]; then
+    printf '%s\n' "$pushed" | GESSO_PACKAGES="$packages" node "$gesso/dist/cli.js" push "$@"
+    exit
   fi
 done
-echo "Not pushed: the gesso installed here isn't the one this commit asks for. Run pnpm install and push again." >&2
+case "$wanted" in *[!0-9.a-z-]*)
+  echo "Not pushed: these commits ask for different versions of gesso ($(echo $wanted)). Push one branch at a time, each from where it is checked out." >&2
+  exit 1 ;;
+esac
+echo "Not pushed: the gesso installed here isn't the one the pushed commit asks for ($(echo $wanted))." >&2
+echo "With that commit checked out: pnpm install, then push again." >&2
 exit 1

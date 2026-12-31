@@ -1,31 +1,102 @@
 #!/bin/sh
 # Writes down which T3 thread a commit was made in, so that the conversation behind it can be opened later. What gets one and
-# why: gesso, README.md, "Which conversation". It never stops a commit: when something is missing, the message stays as it was.
+# why: gesso, README.md, "Which conversation". It adds its line and leaves every other byte of the message alone, and it never
+# stops a commit: when something is missing, the message stays as it was.
 # This file belongs to gesso: `pnpm gesso fix` puts the current one here.
-grep -Eq '"public"[[:space:]]*:[[:space:]]*false' gesso.json 2>/dev/null || exit 0
+[ -n "$T3CODE_THREAD_ID$CODEX_THREAD_ID$HERMES_SESSION_ID" ] && command -v node >/dev/null || exit 0
 
-# Squashing two commits of one thread in a rebase puts both messages, and so the same line twice, in the new one. The last stays.
-if [ "$(grep -c '^T3-Thread: ' "$1")" -gt 1 ]; then
-  once=$(awk 'NR == FNR { last[$0] = FNR; next } !/^T3-Thread: / || last[$0] == FNR' "$1" "$1") && printf '%s\n' "$once" >"$1"
-fi
-
-# T3 tells most agents which thread they are in. Where it doesn't, Codex and Hermes know their own session, which T3 keeps
-# beside the thread. Codex has one outside T3 as well.
-if [ -n "$T3CODE_THREAD_ID" ]; then thread=$T3CODE_THREAD_ID
-elif [ -n "$CODEX_THREAD_ID" ] && env | grep -q '^T3CODE_'; then thread="codex $CODEX_THREAD_ID"
-else case "$HERMES_SESSION_ID" in local-*) thread="hermes $HERMES_SESSION_ID" ;; *) exit 0 ;; esac
-fi
-
-# A commit that is moved (rebase, cherry-pick) was made somewhere else, and says so itself if it can. One without a message yet
-# has to stay empty, or leaving the editor would no longer call it off.
-case "$2" in '' | template) exit 0 ;; esac
-grep -q '[^[:space:]]' "$1" && ! grep -q '^T3-Thread: ' "$1" || exit 0
+# A message that isn't there yet has to stay empty, or leaving the editor would no longer call the commit off. One that is taken
+# from another commit (--amend, -C) says itself where it comes from, if it can. So does a commit that is moved.
+case "$2" in message | merge | squash) ;; *) exit 0 ;; esac
 for moving in CHERRY_PICK_HEAD rebase-merge rebase-apply; do
   [ -e "$(git rev-parse --git-path "$moving")" ] && exit 0
 done
-# What git writes for a merge has no line end, and the thread would become part of its title.
-[ -n "$(tail -c 1 "$1")" ] && echo >>"$1"
-# In a message given on the command line, a line that starts with # is text. Git would take it for a comment, and put the
-# thread before it.
-git -c core.commentChar="$(printf '\001')" interpret-trailers --in-place --no-divider --trailer "T3-Thread: $thread" "$1"
+
+# In here and not in gesso's own code, because a new worktree has no packages. Not `git interpret-trailers` either: it writes
+# other lines anew, and made "https: //example.org" of a link (31 Dec 2026).
+node --input-type=commonjs - "$1" <<'JS'
+const { execFileSync } = require('node:child_process');
+const { readFileSync, renameSync, rmSync, writeFileSync } = require('node:fs');
+
+// Read as JSON, because a "public" further down belongs to something else.
+const isPrivate = () => {
+  try {
+    return JSON.parse(readFileSync('gesso.json', 'utf8')).public === false;
+  } catch {
+    return false;
+  }
+};
+
+// T3 tells most agents which thread they are in. Where it doesn't, Codex and Hermes know their own session, which T3 keeps
+// beside the thread. Codex has one outside T3 as well.
+const thread = () => {
+  const { T3CODE_THREAD_ID: t3, CODEX_THREAD_ID: codex, HERMES_SESSION_ID: hermes } = process.env;
+  if (t3) return t3;
+  if (codex && Object.keys(process.env).some((name) => name.startsWith('T3CODE_'))) return `codex ${codex}`;
+  return hermes?.startsWith('local-') ? `hermes ${hermes}` : null;
+};
+
+const commentMark = () => {
+  try {
+    const set = execFileSync('git', ['config', '-z', '--get-regexp', '^core\\.comment(char|string)$'], { encoding: 'latin1' });
+    const last = set.split('\0').at(-2)?.split('\n')[1];
+    return last && last !== 'auto' ? last : '#';
+  } catch {
+    return '#'; // git fails when nothing is set
+  }
+};
+
+const isBlank = (line) => /^[ \t\r\v\f]*$/.test(line);
+
+// Whether git reads this paragraph as trailers ("Fixes: #12"), by its own rule. The thread joins them, because only the last
+// paragraph counts. Git takes a link for a trailer too, and nobody else does: links alone get no line put under them.
+const isTrailers = (paragraph, isComment) => {
+  const lines = paragraph.filter((line) => !isComment(line));
+  const known = lines.filter((line) => /^(Signed-off-by: |\(cherry picked from commit )/.test(line));
+  const named = lines.filter((line) => /^[A-Za-z0-9-]+[ \t]*:/.test(line));
+  const trailers = new Set([...known, ...named]);
+  const others = lines.filter((line, index) => !trailers.has(line) && !(index > 0 && /^[ \t]/.test(line)));
+  if ([...trailers].every((line) => /^[A-Za-z0-9-]+:\/\//.test(line))) return false;
+  return !others.length || (known.length > 0 && lines.filter((line) => trailers.has(line)).length * 3 >= others.length);
+};
+
+// text: one character for each byte, so that whatever it is written in comes back as it was.
+const withThread = (text, line) => {
+  const mark = commentMark();
+  const isComment = (one) => one.startsWith(mark);
+  const all = text.split('\n');
+  // Git sets GIT_EDITOR to ":" when it opens none. Only what goes through an editor has hints below it, which are cut off
+  // afterwards. In a message from the command line, "#12 has the details" is text.
+  const isEdited = process.env.GIT_EDITOR !== ':';
+  const cut = isEdited ? all.indexOf(`${mark} ------------------------ >8 ------------------------`) : -1;
+  const body = cut < 0 ? all : all.slice(0, cut);
+  // Git calls a commit off when nothing else is said, and may cut comments off at that moment. "#12 Fix the range" is one to it
+  // with --cleanup=strip, which a hook isn't told: better no thread than a commit that says nothing else.
+  if (body.every((one) => isBlank(one) || isComment(one) || one.startsWith('Signed-off-by: '))) return null;
+  if (body.some((one) => one.startsWith('T3-Thread: '))) return null;
+  const last = body.findLastIndex((one) => !isBlank(one) && !(isEdited && isComment(one)));
+  const above = body.slice(0, last + 1).findLastIndex(isBlank);
+  // The first paragraph is the title, whatever it looks like.
+  const hasTitle = body.slice(0, above + 1).some((one) => !isBlank(one) && !isComment(one));
+  const joins = hasTitle && isTrailers(body.slice(above + 1, last + 1), isComment);
+  const end = text.includes('\r\n') ? '\r\n' : '\n';
+  const before = body.slice(0, last + 1).join('\n');
+  const at = before.length - (last < all.length - 1 && before.endsWith('\r') ? 1 : 0);
+  return `${text.slice(0, at)}${end}${joins ? '' : end}${line}${text.slice(at)}`;
+};
+
+const file = process.argv[2];
+const here = thread();
+const text = here && isPrivate() ? withThread(readFileSync(file, 'latin1'), `T3-Thread: ${here}`) : null;
+if (text !== null) {
+  // Beside it first: a full disk would otherwise cost the message.
+  const whole = `${file}.gesso`;
+  try {
+    writeFileSync(whole, text, 'latin1');
+    renameSync(whole, file);
+  } finally {
+    rmSync(whole, { force: true });
+  }
+}
+JS
 exit 0
