@@ -37,8 +37,8 @@ importers:
         specifier: ^2.16.1
         version: 2.16.1
       gesso:
-        specifier: github:lucastraba/gesso#v0.6.4
-        version: https://codeload.github.com/lucastraba/gesso/tar.gz/b5d484e99a9cfb1083f10e60f76cf19811d6f0e6
+        specifier: github:lucastraba/gesso#v0.7.1
+        version: https://codeload.github.com/lucastraba/gesso/tar.gz/f51a2cbc8e04fb47a492e771859112b3851b35cd
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -710,9 +710,9 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
 
-  gesso@https://codeload.github.com/lucastraba/gesso/tar.gz/b5d484e99a9cfb1083f10e60f76cf19811d6f0e6:
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/lucastraba/gesso/tar.gz/b5d484e99a9cfb1083f10e60f76cf19811d6f0e6}
-    version: 0.6.4
+  gesso@https://codeload.github.com/lucastraba/gesso/tar.gz/f51a2cbc8e04fb47a492e771859112b3851b35cd:
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/lucastraba/gesso/tar.gz/f51a2cbc8e04fb47a492e771859112b3851b35cd}
+    version: 0.7.1
     engines: {node: ^22.13.0 || >=24}
     hasBin: true
 
@@ -1750,7 +1750,7 @@ snapshots:
   fsevents@2.3.3:
     optional: true
 
-  gesso@https://codeload.github.com/lucastraba/gesso/tar.gz/b5d484e99a9cfb1083f10e60f76cf19811d6f0e6:
+  gesso@https://codeload.github.com/lucastraba/gesso/tar.gz/f51a2cbc8e04fb47a492e771859112b3851b35cd:
     dependencies:
       '@eslint-community/eslint-plugin-eslint-comments': 4.8.1(eslint@10.17.0)
       '@typescript-eslint/eslint-plugin': 8.79.0(@typescript-eslint/parser@8.79.0(eslint@10.17.0)(typescript@6.0.3))(eslint@10.17.0)(typescript@6.0.3)

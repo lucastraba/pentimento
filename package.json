@@ -64,7 +64,7 @@
     "@types/markdown-it": "^14.1.2",
     "@types/node": "^26.1.1",
     "@types/sanitize-html": "^2.16.1",
-    "gesso": "github:lucastraba/gesso#v0.6.4",
+    "gesso": "github:lucastraba/gesso#v0.7.1",
     "typescript": "^7.0.2",
     "vite": "^8.1.4",
     "vitest": "^4.1.10"
